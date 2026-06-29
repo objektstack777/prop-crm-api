@@ -3,11 +3,13 @@ const router = express.Router();
 
 const {
   getProperties,
+  searchProperties,
   createProperty,
   updateProperty,
   deleteProperty
 } = require("../controllers/propertyController");
 
+router.get("/search", searchProperties);
 router.get("/", getProperties);
 router.post("/", createProperty);
 router.put("/:id", updateProperty);

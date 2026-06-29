@@ -6,6 +6,19 @@ async function getProperties(req, res) {
   res.json(properties);
 }
 
+async function searchProperties(req, res) {
+  const searchTerm = req.query.propertyName || "";
+
+  const properties = await getDB()
+    .collection("properties")
+    .find({
+      propertyName: { $regex: searchTerm, $options: "i" }
+    })
+    .toArray();
+
+  res.json(properties);
+}
+
 async function createProperty(req, res) {
   const newProperty = {
     ...req.body,
@@ -36,6 +49,7 @@ async function deleteProperty(req, res) {
 
 module.exports = {
   getProperties,
+  searchProperties,
   createProperty,
   updateProperty,
   deleteProperty
