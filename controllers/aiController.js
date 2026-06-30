@@ -6,8 +6,6 @@ const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY
 });
 
-console.log("Gemini key prefix:", process.env.GEMINI_API_KEY?.substring(0, 8));
-
 function cleanJson(text) {
   return text.replace(/```json/g, "").replace(/```/g, "").trim();
 }
@@ -15,20 +13,20 @@ function cleanJson(text) {
 async function generateMockProperty(req, res) {
   try {
     const prompt = `
-    You are an AI assistant for a Singapore property CRM.
+You are an AI assistant for a Singapore property CRM.
 
-    Generate one mock property record.
+Generate one mock property record.
 
-    Return ONLY valid JSON with this schema:
-    {
-      "propertyName": "string",
-      "propertyType": "string",
-      "price": number,
-      "bedrooms": number,
-      "bathrooms": number,
-      "status": "active"
-    }
-    `;
+Return ONLY valid JSON with this schema:
+{
+  "propertyName": "string",
+  "propertyType": "string",
+  "price": number,
+  "bedrooms": number,
+  "bathrooms": number,
+  "status": "active"
+}
+`;
 
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
@@ -43,10 +41,13 @@ async function generateMockProperty(req, res) {
       data: JSON.parse(text)
     });
   } catch (error) {
-    return res.json({
+    console.error("Gemini Error:", error);
+
+    return res.status(200).json({
       message: "AI mock property generated",
       source: "fallback",
-      note: "Fallback used because Gemini API key/authentication was unavailable.",
+      note: "Fallback used because the AI service was unavailable.",
+      error: error.message,
       data: {
         propertyName: "Marina Bay Residences",
         propertyType: "Condominium",
@@ -87,19 +88,16 @@ Example:
       source: "gemini",
       query: JSON.parse(text)
     });
-   } catch (error) {
+  } catch (error) {
+    console.error("Gemini Error:", error);
+
     return res.status(200).json({
-      message: "AI mock property generated",
+      message: "AI Mongo query generated",
       source: "fallback",
-      note: "Fallback used because Gemini API call or JSON parsing failed.",
+      note: "Fallback used because the AI service was unavailable.",
       error: error.message,
-      data: {
-        propertyName: "Marina Bay Residences",
-        propertyType: "Condominium",
-        price: 1880000,
-        bedrooms: 2,
-        bathrooms: 2,
-        status: "active"
+      query: {
+        propertyType: "Condominium"
       }
     });
   }
